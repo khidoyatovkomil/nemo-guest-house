@@ -718,7 +718,7 @@ body.nemo-menu-open #nemo-mobile-menu-button::after {
             rgba(18, 42, 41, 0.65) 35%,
             rgba(18, 42, 41, 0.85) 100%
         ),
-        url("/images/hero.jpg") !important;
+        url("/images/hero.webp") !important;
 
     background-size: cover !important;
     background-position: center center !important;
@@ -727,6 +727,15 @@ body.nemo-menu-open #nemo-mobile-menu-button::after {
 @media (max-width: 809.98px) {
 
     [data-framer-name="Courtyard Opening"] {
+        /* та же картинка, меньшего размера — для телефонов */
+        background-image:
+            linear-gradient(
+                180deg,
+                rgba(18, 42, 41, 0.50) 0%,
+                rgba(18, 42, 41, 0.65) 35%,
+                rgba(18, 42, 41, 0.85) 100%
+            ),
+            url("/images/hero-mobile.webp") !important;
         background-position: 58% center !important;
     }
 
@@ -786,26 +795,26 @@ html[lang="ru"] .nemo-mobile-footer {
 
 /* --- Gallery "A place to linger" --- */
 [data-framer-name="Courtyard"] img {
-    content: url("/images/kuca5.jpg") !important;
+    content: url("/images/kuca5.webp") !important;
 }
 [data-framer-name="Room"] img {
-    content: url("/images/kuca2.jpg") !important;
+    content: url("/images/kuca2.webp") !important;
 }
 [data-framer-name="Tile Detail"] img {
-    content: url("/images/kuca8.jpg") !important;
+    content: url("/images/kuca8.webp") !important;
 }
 [data-framer-name="Architecture"] img {
-    content: url("/images/kuca4.jpg") !important;
+    content: url("/images/kuca4.webp") !important;
 }
 [data-framer-name="Bukhara Arches"] img {
-    content: url("/images/food1.jpg") !important;
+    content: url("/images/food1.webp") !important;
 }
 
 
 
 /* --- Our Story --- */
 [data-framer-name="Courtyard Story Image"] img {
-    content: url("/images/kuca3.jpg") !important;
+    content: url("/images/kuca3.webp") !important;
 }
 
 /* =========================================================

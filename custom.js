@@ -5,8 +5,7 @@
 
 (() => {
     "use strict";
-    console.log("NEMO CUSTOM JS VERSION 3 LOADED");
-
+    
     /* =====================================================
        CONFIG
        ===================================================== */
@@ -340,8 +339,65 @@
 
     const STORAGE_KEY = "nemo-language";
 
+    /* ?lang=ru|uz|en в адресе имеет приоритет (нужно для SEO / hreflang) */
+    const urlLanguage =
+        new URLSearchParams(location.search).get("lang");
+
     let currentLanguage =
+        (urlLanguage && LANGUAGES[urlLanguage] && urlLanguage) ||
         localStorage.getItem(STORAGE_KEY) || "ru";
+
+    if (!LANGUAGES[currentLanguage]) currentLanguage = "ru";
+
+
+    /* =====================================================
+       SEO: TITLE / DESCRIPTION PER LANGUAGE
+       ===================================================== */
+
+    const SITE_URL = "https://www.nemo-guest-house.uz/";
+
+    const seo = {
+        ru: {
+            title: "Nemo Guest House — гостевой дом в центре Бухары, рядом с Ляби-Хауз",
+            description: "Семейный гостевой дом в старой Бухаре, 5 минут пешком до Ляби-Хауз. Тихий дворик с бассейном, домашний завтрак, бесплатные Wi-Fi и парковка. Номера от $50. Бронирование в WhatsApp и Telegram."
+        },
+        uz: {
+            title: "Nemo Guest House — Buxoro markazidagi oilaviy mehmon uyi",
+            description: "Eski Buxorodagi oilaviy mehmon uyi, Labi Hovuzgacha 5 daqiqa piyoda. Basseynli sokin hovli, uy nonushtasi, bepul Wi-Fi va avtoturargoh. Xonalar $50 dan. WhatsApp va Telegram orqali bron qiling."
+        },
+        en: {
+            title: "Nemo Guest House — Family Guest House in Old Bukhara, near Lyabi-Hauz",
+            description: "Family-run guest house in Old Bukhara, a 5-minute walk from Lyabi-Hauz. Quiet courtyard with a pool, home-cooked breakfast, free Wi-Fi and parking. Rooms from $50. Book via WhatsApp or Telegram."
+        }
+    };
+
+    function setMeta(selector, value) {
+        const el = document.querySelector(selector);
+        if (el && el.getAttribute("content") !== value) {
+            el.setAttribute("content", value);
+        }
+    }
+
+    function applySeo(language) {
+        const data = seo[language] || seo.ru;
+        const url = language === "ru"
+            ? SITE_URL
+            : SITE_URL + "?lang=" + language;
+
+        if (document.title !== data.title) document.title = data.title;
+
+        setMeta('meta[name="description"]', data.description);
+        setMeta('meta[property="og:title"]', data.title);
+        setMeta('meta[property="og:description"]', data.description);
+        setMeta('meta[property="og:url"]', url);
+        setMeta('meta[name="twitter:title"]', data.title);
+        setMeta('meta[name="twitter:description"]', data.description);
+
+        const canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical && canonical.getAttribute("href") !== url) {
+            canonical.setAttribute("href", url);
+        }
+    }
 
     let isApplyingLanguage = false;
 
@@ -424,12 +480,7 @@
             language;
 
 
-        document.title =
-            language === "ru"
-                ? "Nemo Guest House — Бухара"
-                : language === "uz"
-                    ? "Nemo Guest House — Buxoro"
-                    : "Nemo Guest House — Bukhara";
+        applySeo(language);
 
 
         collectOriginalText();
@@ -1208,29 +1259,29 @@ document
 
 const roomGalleries = {
     standard: [
-        "images/st-1.jpg",
-        "images/st-5.jpg",
-        "images/st-3.jpg",
-        "images/st-4.jpg",
-        "images/st-6.jpg",
-        "images/st-2.jpg",
+        "images/st-1.webp",
+        "images/st-5.webp",
+        "images/st-3.webp",
+        "images/st-4.webp",
+        "images/st-6.webp",
+        "images/st-2.webp",
     ],
     apartment: [
-        "images/ap-5.jpg",
-        "images/ap-2.jpg",
-        "images/ap-3.jpg",
-        "images/ap-1.jpg",
-        "images/ap-4.jpg",
-        "images/ap-6.jpg",
+        "images/ap-5.webp",
+        "images/ap-2.webp",
+        "images/ap-3.webp",
+        "images/ap-1.webp",
+        "images/ap-4.webp",
+        "images/ap-6.webp",
     ],
     family: [
-        "images/fa-4.jpg",
-        "images/fa-1.jpg",
-        "images/fa-3.jpg",
-        "images/fa-5.jpg",
-        "images/fa-6.jpg",
-        "images/fa-2.jpg",
-        "images/fa-7.jpg",
+        "images/fa-4.webp",
+        "images/fa-1.webp",
+        "images/fa-3.webp",
+        "images/fa-5.webp",
+        "images/fa-6.webp",
+        "images/fa-2.webp",
+        "images/fa-7.webp",
     ]
 };
 
@@ -1441,7 +1492,39 @@ function closeLightbox() {
    WhatsApp / Telegram links + Instagram icon in footer
    ===================================================== */
 
+/* alt-тексты фото (для Google Картинок); Framer стирает их при гидрации */
+const imageAlts = {
+    "Courtyard": "Courtyard of Nemo Guest House in Old Bukhara",
+    "Room": "Guest room at Nemo Guest House, Bukhara",
+    "Tile Detail": "Traditional Bukhara interior details at Nemo Guest House",
+    "Architecture": "Architecture of Nemo Guest House courtyard",
+    "Bukhara Arches": "Home-cooked breakfast at Nemo Guest House",
+    "Courtyard Story Image": "Courtyard of the family-run Nemo Guest House",
+    "Apartment": "Apartment for two — Nemo Guest House, Bukhara",
+    "Family Apartment": "Family apartment for up to 4 guests — Nemo Guest House, Bukhara"
+};
+
+function applyImageAlts() {
+    Object.keys(imageAlts).forEach(name => {
+        document
+            .querySelectorAll('[data-framer-name="' + name + '"] img')
+            .forEach(img => {
+                if (img.getAttribute("alt") !== imageAlts[name]) {
+                    img.setAttribute("alt", imageAlts[name]);
+                }
+            });
+    });
+
+    const standard = getRoomImg("standard");
+    const standardAlt = "Standard double room — Nemo Guest House, Bukhara";
+    if (standard && standard.getAttribute("alt") !== standardAlt) {
+        standard.setAttribute("alt", standardAlt);
+    }
+}
+
 function applyCustomDomOverrides() {
+
+    applyImageAlts();
 
     /* --- WhatsApp --- */
     document
